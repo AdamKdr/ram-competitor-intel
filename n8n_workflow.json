@@ -1,0 +1,154 @@
+{
+  "name": "RAM Competitor Flight Intelligence",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "trigger-1",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build the RAM flight list as CSV text.\n// Replace this with a real source: Google Sheets, Airtable,\n// a database query, an email attachment, etc. — anything that ends\n// with a CSV-formatted string in $json.csv_content.\n\n// ⚠️ THE TWO ROWS BELOW ARE PLACEHOLDERS — replace them before running.\n// They are deliberately invalid, so forgetting to configure this node\n// fails with a clear error instead of quietly producing an empty report.\n//\n//   <FLIGHT>       RAM flight number, e.g. AT200\n//   <ORIGIN>       3-letter IATA code, e.g. CMN\n//   <DESTINATION>  3-letter IATA code, e.g. CDG\n//   <DATE>         YYYY-MM-DD, and it must be in the FUTURE\n\nconst csv = `Flight,Origin,Destination,Date\n<FLIGHT>,<ORIGIN>,<DESTINATION>,<DATE>\n<FLIGHT>,<ORIGIN>,<DESTINATION>,<DATE>\n`;\n\nreturn [{ json: { csv_content: csv } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0],
+      "id": "build-csv-1",
+      "name": "Build RAM Flight List"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.API_BASE_URL || 'http://localhost:8000' }}/sessions/from-text",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"csv_content\": $json.csv_content } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0],
+      "id": "start-session-1",
+      "name": "Start Session"
+    },
+    {
+      "parameters": {
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [660, 0],
+      "id": "wait-1",
+      "name": "Wait Before Poll",
+      "webhookId": "wait-webhook-1"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $vars.API_BASE_URL || 'http://localhost:8000' }}/sessions/{{ $('Start Session').item.json.session_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 0],
+      "id": "poll-status-1",
+      "name": "Check Status"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "running",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1100, 0],
+      "id": "is-done-1",
+      "name": "Is Done?"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $vars.API_BASE_URL || 'http://localhost:8000' }}/sessions/{{ $('Start Session').item.json.session_id }}/report",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, -100],
+      "id": "fetch-report-1",
+      "name": "Fetch Report"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/ram_competitor_report_{{ $('Start Session').item.json.session_id }}.xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [1540, -100],
+      "id": "save-report-1",
+      "name": "Save Report To Disk"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Build RAM Flight List", "type": "main", "index": 0 }]]
+    },
+    "Build RAM Flight List": {
+      "main": [[{ "node": "Start Session", "type": "main", "index": 0 }]]
+    },
+    "Start Session": {
+      "main": [[{ "node": "Wait Before Poll", "type": "main", "index": 0 }]]
+    },
+    "Wait Before Poll": {
+      "main": [[{ "node": "Check Status", "type": "main", "index": 0 }]]
+    },
+    "Check Status": {
+      "main": [[{ "node": "Is Done?", "type": "main", "index": 0 }]]
+    },
+    "Is Done?": {
+      "main": [
+        [{ "node": "Fetch Report", "type": "main", "index": 0 }],
+        [{ "node": "Wait Before Poll", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fetch Report": {
+      "main": [[{ "node": "Save Report To Disk", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "note": "IMPORT NOTES: (1) Node type versions (e.g. httpRequest 4.2, if 2.2) match a recent n8n release but may auto-adjust on import depending on your version — if a node shows a warning icon after import, open it and re-check its settings against the accompanying README section rather than assuming it's broken. (2) Set an n8n environment variable API_BASE_URL to wherever api.py is actually reachable from n8n (http://localhost:8000 only works if n8n runs on the SAME machine; n8n Cloud or a different host needs a real reachable URL / tunnel). (3) The 'Is Done?' -> 'Wait Before Poll' loop is intentional (polling pattern) — do not remove it thinking it's a mistaken cycle."
+  }
+}

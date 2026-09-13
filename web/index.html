@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAM Competitor Intelligence</title>
+<!-- Browser tab / bookmarks icon. ICO holds 16+32+48 PNG-compressed entries;
+     a 32x32 PNG is offered explicitly for browsers that pick the most specific
+     match; the apple-touch-icon is iOS's home-screen icon. Same asset as
+     ram-logo.png, downscaled. -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="256x256" href="ram-logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img class="brand-mark-img" src="ram-logo.png" alt="Royal Air Maroc" width="72" height="72">
+      <span class="brand-text">Competitor Intelligence</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="badge" id="sourceBadge">—</span>
+      <span class="topbar-note" id="configNote"></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Search -->
+  <section class="panel">
+    <h2 class="panel-title">Route and date</h2>
+    <form id="searchForm" class="search-row" autocomplete="off">
+      <label class="field">
+        <span class="field-label">Origin</span>
+        <input type="text" id="origin" class="input input-code" maxlength="3"
+               placeholder="CMN" value="CMN" required spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field-label">Destination</span>
+        <input type="text" id="destination" class="input input-code" maxlength="3"
+               placeholder="CDG" value="CDG" required spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field-label">Date</span>
+        <input type="date" id="flightDate" class="input" required>
+      </label>
+      <label class="field">
+        <span class="field-label">Cabin</span>
+        <select id="cabin" class="input input-select"></select>
+      </label>
+      <button type="submit" id="searchBtn" class="btn btn-primary">Search competitors</button>
+    </form>
+    <p class="panel-hint">Searches the live Kayak results for that route, date and cabin. Royal Air Maroc fares
+      on the same route are captured automatically as your baseline — no flight number needed.
+      Baggage is read from Kayak's price breakdown for each fare.</p>
+  </section>
+
+  <!-- Notice -->
+  <div id="notice" class="notice" hidden></div>
+
+  <!-- Summary -->
+  <section id="summary" class="summary" hidden>
+    <div class="kpi">
+      <span class="kpi-label">Route</span>
+      <span class="kpi-value" id="kpiRoute">—</span>
+      <span class="kpi-sub" id="kpiDate">—</span>
+    </div>
+    <div class="kpi kpi-accent">
+      <span class="kpi-label">Cheapest competitor</span>
+      <span class="kpi-value" id="kpiCheapest">—</span>
+      <span class="kpi-sub" id="kpiCheapestSub">—</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Delta vs you</span>
+      <span class="kpi-value" id="kpiDelta">—</span>
+      <span class="kpi-sub" id="kpiDeltaSub">—</span>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="panel" hidden>
+    <div class="results-head">
+      <div>
+        <h2 class="panel-title">Competitor fares</h2>
+        <span class="results-count" id="resultsCount"></span>
+      </div>
+      <button type="button" id="exportBtn" class="btn">Export PDF</button>
+    </div>
+
+    <div class="table-scroll">
+      <table class="grid" id="resultsTable">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="airline">Company</th>
+            <th class="sortable" data-sort="cabin">Cabin</th>
+            <th>Departure</th>
+            <th>Arrival</th>
+            <th class="sortable" data-sort="stop_count">Stops</th>
+            <th>Duration</th>
+            <th class="sortable" data-sort="cabin_bag_count">Cabin bag</th>
+            <th class="sortable" data-sort="checked_bag_count">Checked bag</th>
+            <th class="sortable num" data-sort="price">Price</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+    </div>
+    <p class="table-foot" id="tableFoot"></p>
+  </section>
+
+  <!-- Empty state -->
+  <section id="emptyState" class="panel empty" hidden>
+    <p class="empty-title">No results</p>
+    <p class="empty-body" id="emptyBody"></p>
+  </section>
+
+</main>
+
+<footer class="print-foot" aria-hidden="true">
+  <span id="printMeta"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

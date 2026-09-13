@@ -1,0 +1,18 @@
+RAM Flight,Airline,Flight #,Dep Time,Arr Time,Duration (min),Stops,Cabin,Price,Currency,Source,Confidence,Codeshare?
+AT200,Air France,,2026-09-15 07:35:00,2026-09-15 11:45:00,190,0,economy,129.0,USD,kayak,0.8,False
+AT200,Nouvelair,,2026-09-15 09:20:00,2026-09-15 17:35:00,435,1,economy,283.0,USD,kayak,0.8,False
+AT200,Lufthansa,,2026-09-15 01:25:00,2026-09-15 09:40:00,435,1,economy,295.0,USD,kayak,0.8,False
+AT200,Iberia,,2026-09-15 12:30:00,2026-09-15 23:50:00,620,1,economy,324.0,USD,kayak,0.8,False
+AT200,Tunisair,,2026-09-15 02:50:00,2026-09-15 10:35:00,405,1,economy,497.0,USD,kayak,0.8,False
+AT200,Qatar Airways,,2026-09-15 14:10:00,,965,1,economy,397.0,USD,kayak,0.8,False
+AT200,Air Arabia Maroc,,2026-09-15 21:05:00,,625,1,economy,294.0,USD,kayak,0.8,False
+AT200,TUI Fly Belgium,,2026-09-15 20:15:00,,615,1,economy,434.0,USD,kayak,0.8,False
+AT200,Turkish Airlines,,2026-09-15 10:15:00,2026-09-15 22:30:00,675,1,economy,633.0,USD,kayak,0.8,False
+AT250,Air Arabia Maroc,,2026-10-15 12:10:00,2026-10-15 15:50:00,160,0,economy,111.0,USD,kayak,0.8,False
+AT250,Iberia,,2026-10-15 11:30:00,2026-10-15 15:20:00,170,0,economy,92.0,USD,kayak,0.8,False
+AT250,TAP AIR PORTUGAL,,2026-10-15 16:10:00,,430,1,economy,176.0,USD,kayak,0.8,False
+AT250,Air France,,2026-10-15 14:55:00,2026-10-15 23:15:00,440,1,economy,224.0,USD,kayak,0.8,False
+AT250,Pegasus Airlines,,2026-10-15 23:05:00,,805,1,economy,286.0,USD,kayak,0.8,False
+AT250,Turkish Airlines,,2026-10-15 09:15:00,2026-10-15 22:35:00,740,1,economy,712.0,USD,kayak,0.8,False
+AT250,KLM,,2026-10-15 09:25:00,2026-10-15 23:25:00,780,2,economy,338.0,USD,kayak,0.8,False
+AT250,Emirates,,2026-10-15 13:40:00,,1370,1,economy,1930.0,USD,kayak,0.8,False

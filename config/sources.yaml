@@ -1,0 +1,77 @@
+# Per-source scraping configuration.
+# Selectors are illustrative starting points — real sites change layout
+# without notice, which is exactly why these live in config, not code.
+# Update these instead of touching scraper/parser Python when a site changes.
+#
+# WHICH SOURCES RUN is decided solely by `active_sources` in
+# config/settings.py. The `enabled:` flags that used to live here were never
+# read by any code path, and having `enabled: false` next to a source that
+# was in fact the only active source was actively misleading.
+
+mock:
+  description: "Deterministic fixture-based source used for pipeline demos and tests."
+
+kayak:
+  base_url: "https://www.kayak.com/flights"
+  timeout_seconds: 30
+
+  # Cabin is a SEARCH-LEVEL setting on Kayak, not a per-row attribute.
+  # Verified 2026-09-01: a Kayak result row carries no cabin data at all
+  # (0 of 51 rows contained any cabin text or cabin-ish CSS class) — the
+  # only cabin markup on the page belongs to the search filter rail and to
+  # the booking bar for an already-selected flight. Cabin is therefore
+  # requested once, as a URL parameter, and applies to every row returned.
+  # Codes confirmed against the live site (JFK-LHR, where all four cabins
+  # exist): e=economy $295, p=premium $782, b=business $1546, f=first $18013.
+  # `?cabin=business` (plain, no `fs=`) is silently ignored — only the
+  # `fs=cabin=<code>` form works.
+  cabin: "economy"
+  cabin_codes:
+    economy: "e"
+    premium_economy: "p"
+    business: "b"
+    first: "f"
+
+  # Selectors updated 2026-07-09 against real captured Kayak HTML.
+  # Kayak's class names look auto-generated (short, non-semantic) and are
+  # likely to change again without notice — if parsing starts failing,
+  # recapture fresh HTML via output/raw_captures/ and update these together
+  # with the custom parsing logic in parsers/kayak.py (airline name comes
+  # from an img alt attribute, and departure/arrival time share one element
+  # — see that file's docstring for the full rundown).
+  selectors:
+    results_container: "li.hJSA-item"
+    airline_logo_img: ".c5iUd-leg-carrier img"
+    times_container: ".vmXl-mod-variant-large"
+    stops: ".JWEO .vmXl-mod-variant-default"
+    duration: ".xdW8 .vmXl-mod-variant-default"
+    # Confirmed 2026-07-11: Kayak restructured — price is NO LONGER nested
+    # inside the result item. It now lives in a parallel/sibling column,
+    # joined to its item only via a shared ancestor wrapper. Confirmed via
+    # automated ancestor-walk (see main.py debug-scrape / _find_and_report_
+    # common_ancestor): item and price consistently share an ancestor with
+    # this class, 5 levels up from the item.
+    row_wrapper: ".nrc6-inner"
+    price: ".e2GB-price-text"
+    # Baggage allowance, added 2026-09-01. It is NOT in the result row —
+    # Kayak hides it in a "Price breakdown" tooltip that lives alongside
+    # the row inside the same `row_wrapper`, one tooltip per row (verified
+    # 51/51 rows paired). Each allowance is a fee box whose *aria-label*
+    # carries the wording; the visible text is only the digit ("0"/"1"),
+    # which is ambiguous, so the aria-label is the only reliable source.
+    # Observed vocabulary (classify by keyword, never by position):
+    #   "1 carry-on bag included in price"
+    #   "0 carry-on bags, not included in price"
+    #   "carry-on bag fee unknown" / "carry-on bag prohibited"
+    #   "1 checked bag included in price"
+    #   "two checked bags included in price"   <- spelled out, not a digit
+    #   "0 checked bags, not included in price" / "checked bag fee unknown"
+    price_breakdown: ".xcyr"
+    fee_box: ".ac27-fee-box"
+
+google_flights:
+  # No base_url/selectors needed — this adapter uses the fast-flights
+  # library (reverse-engineered protobuf API), not HTML scraping. See
+  # scrapers/google_flights.py docstring for verified-API details and caveats.
+  currency: "MAD"
+  seat: "economy"

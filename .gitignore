@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Application data (contains real business data — never commit) ---
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# --- Runtime artifacts ---
+input/upload_*.csv
+input/upload_*.xlsx
+input/upload_*.xls
+output/reports/
+output/raw_captures/
+logs/
+
+# --- Local configuration ---
+.env
+.env.local
+.env.*.local
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Development scratch files ---
+.example_search.json
+.last_search.json
+.last_n8n_report.xlsx
+.example_report.xlsx
+.smoke_ui.py
+.verify_baggage.py
+.kayak_verify.py
+.build_desktop_delivery.py
